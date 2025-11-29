@@ -1,0 +1,42 @@
+@startuml PackageStructure
+title FTGO - Package Structure
+
+package "ftgo-order-service" {
+  package "domain" {}
+  package "messaging" {}
+  package "web" {}
+  package "service" {}
+}
+
+package "ftgo-consumer-service" {
+  package "domain" {}
+  package "web" {}
+  package "service" {}
+}
+
+package "ftgo-restaurant-service" {
+  package "domain" {}
+  package "web" {}
+  package "service" {}
+}
+
+package "ftgo-kitchen-service" {
+  package "domain" {}
+  package "messaging" {}
+  package "service" {}
+}
+
+package "ftgo-accounting-service" {
+  package "domain" {}
+  package "web" {}
+  package "service" {}
+  package "saga" {}
+}
+
+package "ftgo-api-gateway" {
+  package "controller" {}
+  package "filter" {}
+  package "proxy" {}
+}
+
+@enduml

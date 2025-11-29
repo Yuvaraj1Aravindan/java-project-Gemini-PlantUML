@@ -1,0 +1,31 @@
+@startuml OrderCreationSequence
+title Order Creation Process - Sequence Diagram
+
+actor Client
+participant "API Gateway" as Gateway
+participant "Order Service" as OrderSvc
+participant "Kafka" as Kafka
+participant "Restaurant Service" as RestaurantSvc
+participant "Kitchen Service" as KitchenSvc
+participant "Accounting Service" as AccountingSvc
+database "Order DB" as OrderDB
+database "Accounting DB" as AcctDB
+
+Client ->> Gateway: POST /orders {createOrderRequest}
+Gateway ->> OrderSvc: Create Order
+OrderSvc ->> OrderDB: Save Order (state: PENDING)
+OrderSvc ->> Kafka: Publish OrderCreated Event
+Kafka ->> RestaurantSvc: OrderCreated Event
+RestaurantSvc ->> OrderSvc: Validate Order Items
+OrderSvc ->> Kafka: Publish OrderApproved Event
+Kafka ->> KitchenSvc: OrderApproved Event
+Kafka ->> AccountingSvc: OrderApproved Event
+KitchenSvc ->> OrderSvc: Confirm Receipt
+AccountingSvc ->> AcctDB: Reserve Funds
+AccountingSvc ->> Kafka: Publish PaymentProcessed Event
+Kafka ->> OrderSvc: PaymentProcessed Event
+OrderSvc ->> OrderDB: Update Order (state: CONFIRMED)
+OrderSvc ->> Gateway: Order Created Successfully
+Gateway ->> Client: Return Order (201 Created)
+
+@enduml

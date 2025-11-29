@@ -1,0 +1,170 @@
+@startuml FTGO_RESTAURANT_SERVICE_Classes
+title Restaurant Service - Classes and Interfaces
+
+interface RestaurantServiceMain {
+  + objectMapper()
+  + main()
+}
+
+class RestaurantMenuRevised {
+  RestaurantMenu menu
+  return menu
+  --
+  + getRevisedMenu()
+}
+
+class RestaurantCreated {
+  String name
+  Address address
+  RestaurantMenu menu
+  return name
+  return menu
+  return address
+  --
+  + getMenu()
+  + RestaurantCreated()
+  + NullPointerException()
+  + getAddress()
+  + setName()
+  + getName()
+  + setAddress()
+  + setMenu()
+}
+
+class RestaurantDomainEvent {
+}
+
+interface RestaurantRepository {
+}
+
+class MenuItem {
+  String id
+  String name
+  Money price
+  return id
+  return name
+  return price
+  --
+  + setId()
+  + toString()
+  + MenuItem()
+  + setPrice()
+  + setName()
+  + getPrice()
+  + getId()
+  + hashCode()
+  + getName()
+  + equals()
+}
+
+class Restaurant {
+  Long id
+  String name
+  RestaurantMenu menu
+  return name
+  return id
+  return menu
+  --
+  + setId()
+  + getMenu()
+  + setName()
+  + getId()
+  + Restaurant()
+  + getName()
+}
+
+class RestaurantMenu {
+  return menuItems
+  --
+  + toString()
+  + hashCode()
+  + equals()
+  + setMenuItems()
+  + RestaurantMenu()
+}
+
+interface RestaurantService {
+  RestaurantRepository restaurantRepository
+  RestaurantDomainEventPublisher restaurantDomainEventPublisher
+  Restaurant restaurant
+  return restaurant
+  --
+  + create()
+  + Restaurant()
+}
+
+class CreateRestaurantRequest {
+  String name
+  Address address
+  RestaurantMenu menu
+  return name
+  return menu
+  return address
+  --
+  + getMenu()
+  + CreateRestaurantRequest()
+  + getAddress()
+  + setName()
+  + getName()
+  + setMenu()
+}
+
+interface RestaurantServiceDomainConfiguration {
+  + restaurantService()
+  + restaurantDomainEventPublisher()
+  + RestaurantDomainEventPublisher()
+  + RestaurantService()
+}
+
+class RestaurantDomainEventPublisher {
+  + RestaurantDomainEventPublisher()
+}
+
+class GetRestaurantResponse {
+  Long id
+  return id
+  return name
+  String name
+  --
+  + setId()
+  + GetRestaurantResponse()
+  + setName()
+  + getId()
+  + getName()
+}
+
+class RestaurantController {
+  RestaurantService restaurantService
+  Restaurant r
+  --
+  + GetRestaurantResponse()
+  + create()
+  + CreateRestaurantResponse()
+  + makeGetRestaurantResponse()
+}
+
+class CreateRestaurantResponse {
+  long id
+  return id
+  --
+  + setId()
+  + CreateRestaurantResponse()
+  + getId()
+}
+
+RestaurantServiceMain --> RestaurantMenuRevised
+RestaurantMenuRevised --> RestaurantCreated
+RestaurantCreated --> RestaurantDomainEvent
+RestaurantDomainEvent --> RestaurantRepository
+RestaurantRepository --> MenuItem
+MenuItem --> Restaurant
+Restaurant --> RestaurantMenu
+RestaurantMenu --> RestaurantService
+RestaurantService --> CreateRestaurantRequest
+CreateRestaurantRequest --> RestaurantServiceDomainConfiguration
+RestaurantServiceDomainConfiguration --> RestaurantDomainEventPublisher
+RestaurantDomainEventPublisher --> GetRestaurantResponse
+GetRestaurantResponse --> RestaurantController
+RestaurantController --> CreateRestaurantResponse
+
+@enduml

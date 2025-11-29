@@ -1,0 +1,66 @@
+@startuml FTGO_Architecture
+!define DIRECTION top to bottom
+
+title FTGO Microservices Architecture
+
+package "API Gateway" {
+    component [API Gateway] as APIGateway
+}
+
+package "Core Services" {
+    component [Order Service] as OrderService
+    component [Consumer Service] as ConsumerService
+    component [Restaurant Service] as RestaurantService
+    component [Kitchen Service] as KitchenService
+    component [Delivery Service] as DeliveryService
+    component [Accounting Service] as AccountingService
+}
+
+package "Data Services" {
+    component [Order History Service\n(CQRS View)] as OrderHistoryService
+}
+
+package "Message Bus" {
+    component [Apache Kafka] as Kafka
+}
+
+package "Data Storage" {
+    database "MySQL\n(Order DB)" as OrderDB
+    database "MySQL\n(Consumer DB)" as ConsumerDB
+    database "MySQL\n(Restaurant DB)" as RestaurantDB
+    database "MySQL\n(Kitchen DB)" as KitchenDB
+    database "MySQL\n(Accounting DB)" as AccountingDB
+    database "Elasticsearch" as ES
+}
+
+APIGateway --> OrderService : HTTP/REST
+APIGateway --> ConsumerService : HTTP/REST
+APIGateway --> RestaurantService : HTTP/REST
+
+OrderService --> Kafka : Publish Events
+ConsumerService --> Kafka : Publish Events
+RestaurantService --> Kafka : Publish Events
+KitchenService --> Kafka : Consume Events
+DeliveryService --> Kafka : Consume Events
+AccountingService --> Kafka : Consume Events
+OrderHistoryService --> Kafka : Consume Events
+
+OrderService --> OrderDB : SQL
+ConsumerService --> ConsumerDB : SQL
+RestaurantService --> RestaurantDB : SQL
+KitchenService --> KitchenDB : SQL
+AccountingService --> AccountingDB : SQL
+OrderHistoryService --> ES : Index
+
+note right of APIGateway
+  Entry point for all client requests
+  Routes to appropriate microservices
+end note
+
+note right of Kafka
+  Event-driven architecture
+  Transactional messaging
+  Saga pattern implementation
+end note
+
+@enduml

@@ -1,0 +1,191 @@
+@startuml FTGO_ORDER_HISTORY_SERVICE_Classes
+title Order History Service - Classes and Interfaces
+
+class DeliveryPickedUp {
+  String orderId
+  return orderId
+  --
+  + getOrderId()
+}
+
+class OrderHistoryDao {
+  + findOrderHistory()
+  + noteTicketPreparationStarted()
+  + addOrder()
+  + updateOrderState()
+  + updateLocation()
+  + noteDelivered()
+  + notePickedUp()
+  + noteTicketPreparationCompleted()
+}
+
+class Location {
+}
+
+class OrderHistory {
+  return orders
+  return startKey
+  --
+  + OrderHistory()
+}
+
+class OrderHistoryFilter {
+  DateTime since
+  return since
+  return this
+  return status
+  return this
+  return this
+  return keywords
+  return startKeyToken
+  return this
+  return pageSize
+  --
+  + withStartKeyToken()
+  + withStatus()
+  + getSince()
+  + withKeywords()
+  + withPageSize()
+}
+
+interface OrderHistoryServiceMain {
+  + main()
+}
+
+class OrderHistoryEventHandlers {
+  OrderHistoryDao orderHistoryDao
+  Logger logger
+  String orderId
+  Order order
+  Location location
+  boolean result
+  boolean result
+  boolean result
+  boolean result
+  --
+  + handleDeliveryPickedUp()
+  + handleDeliveryDelivered()
+  + Order()
+  + makeOrder()
+  + handleOrderCreated()
+  + handleTicketPreparationCompleted()
+  + handleOrderCancelled()
+  + domainEventHandlers()
+  + handleOrderAuthorized()
+  + handleDeliveryLocationUpdated()
+}
+
+interface OrderHistoryServiceMessagingConfiguration {
+  + orderHistoryDomainEventDispatcher()
+  + orderHistoryEventHandlers()
+  + OrderHistoryEventHandlers()
+}
+
+class SourceEvent {
+  String aggregateType
+  String aggregateId
+  String eventId
+  return aggregateType
+  --
+  + addDuplicateDetection()
+  + getAggregateType()
+  + SourceEvent()
+}
+
+class DeliveryStatus {
+}
+
+class DynamoDBHealthIndicator {
+  Table table
+  DynamoDB dynamoDB
+  --
+  + DynamoDBHealthIndicator()
+  + health()
+}
+
+class OrderHistoryDynamoDBConfiguration {
+  String awsDynamodbEndpointUrl
+  String awsRegion
+  String accessKey
+  String secretKey
+  --
+  + dynamoDB()
+  + DynamoDBHealthIndicator()
+  + dynamoDBHealthIndicator()
+  + OrderHistoryDaoDynamoDb()
+  + DynamoDB()
+  + orderHistoryDao()
+  + amazonDynamoDB()
+}
+
+class OrderHistoryDaoDynamoDb {
+  Logger logger
+  String FTGO_ORDER_HISTORY_BY_ID
+  String FTGO_ORDER_HISTORY_BY_CONSUMER_ID_AND_DATE
+  String ORDER_STATUS_FIELD
+  String DELIVERY_STATUS_FIELD
+  DynamoDB dynamoDB
+  Table table
+  Index index
+  UpdateItemSpec spec
+  return true
+  --
+  + mapLineItems()
+  + RuntimeException()
+  + Order()
+  + StringBuilder()
+  + toOrder()
+  + Maps()
+  + addOrderV1()
+  + addOrder()
+  + OrderHistory()
+  + mapKeywords()
+}
+
+class Order {
+  String consumerId
+  DateTime creationDate
+  OrderState status
+  String orderId
+  Money orderTotal
+  long restaurantId
+  String restaurantName
+  return restaurantName
+  return orderId
+  return restaurantId
+  --
+  + getRestaurantName()
+  + getStatus()
+  + getOrderTotal()
+  + Order()
+  + getCreationDate()
+  + setCreationDate()
+  + getOrderId()
+  + getRestaurantId()
+  + getConsumerId()
+}
+
+class Maps {
+  return this
+  return map
+  --
+  + Maps()
+  + add()
+}
+
+DeliveryPickedUp --> OrderHistoryDao
+OrderHistoryDao --> Location
+Location --> OrderHistory
+OrderHistory --> OrderHistoryFilter
+OrderHistoryFilter --> OrderHistoryServiceMain
+OrderHistoryServiceMain --> OrderHistoryEventHandlers
+OrderHistoryEventHandlers --> OrderHistoryServiceMessagingConfiguration
+OrderHistoryServiceMessagingConfiguration --> SourceEvent
+SourceEvent --> DeliveryStatus
+DeliveryStatus --> DynamoDBHealthIndicator
+DynamoDBHealthIndicator --> OrderHistoryDynamoDBConfiguration
+OrderHistoryDynamoDBConfiguration --> OrderHistoryDaoDynamoDb
+OrderHistoryDaoDynamoDb --> Order
+Order --> Maps
+
+@enduml

@@ -1,0 +1,110 @@
+@startuml FTGO_API_GATEWAY_Classes
+title API Gateway - Classes and Interfaces
+
+class ApiGatewayApplication {
+  + main()
+}
+
+interface OrderServiceProxy {
+  OrderDestinations orderDestinations
+  WebClient client
+  --
+  + OrderServiceProxy()
+}
+
+class BillInfo {
+}
+
+class OrderInfo {
+  String orderId
+  String state
+  return state
+  return orderId
+  --
+  + toString()
+  + setOrderId()
+  + setState()
+  + hashCode()
+  + equals()
+  + getOrderId()
+  + OrderInfo()
+  + getState()
+}
+
+interface DeliveryService {
+}
+
+class TicketInfo {
+}
+
+class DeliveryInfo {
+}
+
+interface KitchenService {
+}
+
+interface AccountingService {
+}
+
+class OrderNotFoundException {
+  + OrderNotFoundException()
+}
+
+class ConsumerDestinations {
+  String consumerServiceUrl
+  return consumerServiceUrl
+  --
+  + setConsumerServiceUrl()
+  + getConsumerServiceUrl()
+}
+
+class ConsumerConfiguration {
+  + consumerProxyRouting()
+}
+
+class OrderConfiguration {
+  + orderHandlers()
+  + orderProxyRouting()
+  + webClient()
+  + OrderHandlers()
+}
+
+class OrderDetails {
+  OrderInfo orderInfo
+  return orderInfo
+  --
+  + toString()
+  + makeOrderDetails()
+  + getOrderInfo()
+  + hashCode()
+  + equals()
+  + setOrderInfo()
+  + OrderDetails()
+}
+
+class OrderHandlers {
+  OrderServiceProxy orderService
+  KitchenService kitchenService
+  DeliveryService deliveryService
+  AccountingService accountingService
+  String orderId
+  --
+  + OrderHandlers()
+}
+
+ApiGatewayApplication --> OrderServiceProxy
+OrderServiceProxy --> BillInfo
+BillInfo --> OrderInfo
+OrderInfo --> DeliveryService
+DeliveryService --> TicketInfo
+TicketInfo --> DeliveryInfo
+DeliveryInfo --> KitchenService
+KitchenService --> AccountingService
+AccountingService --> OrderNotFoundException
+OrderNotFoundException --> ConsumerDestinations
+ConsumerDestinations --> ConsumerConfiguration
+ConsumerConfiguration --> OrderConfiguration
+OrderConfiguration --> OrderDetails
+OrderDetails --> OrderHandlers
+
+@enduml

@@ -1,0 +1,173 @@
+@startuml FTGO_DELIVERY_SERVICE_Classes
+title Delivery Service - Classes and Interfaces
+
+interface DeliveryServiceMain {
+  + main()
+}
+
+class RestaurantEventMapper {
+  + toAddress()
+  + Address()
+}
+
+class DeliveryMessageHandlers {
+  DeliveryService deliveryService
+  Address address
+  Address address
+  LocalDateTime readyBy
+  --
+  + DeliveryMessageHandlers()
+  + handleRestaurantCreated()
+  + domainEventHandlers()
+  + handleTicketAcceptedEvent()
+  + handleTicketCancelledEvent()
+  + handleOrderCreatedEvent()
+}
+
+interface DeliveryServiceMessagingConfiguration {
+  + domainEventDispatcher()
+  + DeliveryMessageHandlers()
+  + deliveryMessageHandlers()
+}
+
+interface RestaurantRepository {
+}
+
+interface DeliveryRepository {
+}
+
+class Restaurant {
+  Long id
+  String restaurantName
+  Address address
+  return address
+  --
+  + getAddress()
+  + create()
+  + Restaurant()
+}
+
+interface DeliveryService {
+  RestaurantRepository restaurantRepository
+  DeliveryRepository deliveryRepository
+  CourierRepository courierRepository
+  Random random
+  Restaurant restaurant
+  Delivery delivery
+  Courier courier
+  Delivery delivery
+  Long assignedCourierId
+  Courier courier
+  --
+  + DeliveryInfo()
+  + DeliveryStatus()
+  + scheduleDelivery()
+  + createDelivery()
+  + createRestaurant()
+  + noteAvailable()
+  + updateAvailability()
+  + Random()
+  + makeActionInfo()
+  + makeDeliveryStatus()
+}
+
+class Courier {
+  long id
+  Plan plan
+  Boolean available
+  return available
+  return plan
+  return id
+  --
+  + isAvailable()
+  + Plan()
+  + noteAvailable()
+  + create()
+  + cancelDelivery()
+  + getId()
+  + noteUnavailable()
+  + addAction()
+  + Courier()
+  + getPlan()
+}
+
+class Plan {
+  return actions
+  --
+  + add()
+  + removeDelivery()
+}
+
+interface CustomCourierRepositoryImpl {
+  EntityManager entityManager
+  Courier courier
+  return courier
+  --
+  + findOrCreateCourier()
+}
+
+interface CustomCourierRepository {
+  + findOrCreateCourier()
+}
+
+class Delivery {
+  Long id
+  Address pickupAddress
+  DeliveryState state
+  long restaurantId
+  LocalDateTime pickUpTime
+  Address deliveryAddress
+  LocalDateTime deliveryTime
+  Long assignedCourier
+  LocalDateTime readyBy
+  return id
+  --
+  + getAssignedCourier()
+  + cancel()
+  + getPickupAddress()
+  + create()
+  + getId()
+  + Delivery()
+  + getRestaurantId()
+  + schedule()
+  + getState()
+  + getDeliveryAddress()
+}
+
+interface DeliveryServiceDomainConfiguration {
+  + deliveryService()
+  + DeliveryService()
+}
+
+class Action {
+  DeliveryActionType type
+  Address address
+  LocalDateTime time
+  long deliveryId
+  return type
+  return address
+  --
+  + actionFor()
+  + getType()
+  + Action()
+  + getAddress()
+  + makeDropoff()
+  + makePickup()
+}
+
+DeliveryServiceMain --> RestaurantEventMapper
+RestaurantEventMapper --> DeliveryMessageHandlers
+DeliveryMessageHandlers --> DeliveryServiceMessagingConfiguration
+DeliveryServiceMessagingConfiguration --> RestaurantRepository
+RestaurantRepository --> DeliveryRepository
+DeliveryRepository --> Restaurant
+Restaurant --> DeliveryService
+DeliveryService --> Courier
+Courier --> Plan
+Plan --> CustomCourierRepositoryImpl
+CustomCourierRepositoryImpl --> CustomCourierRepository
+CustomCourierRepository --> Delivery
+Delivery --> DeliveryServiceDomainConfiguration
+DeliveryServiceDomainConfiguration --> Action
+
+@enduml

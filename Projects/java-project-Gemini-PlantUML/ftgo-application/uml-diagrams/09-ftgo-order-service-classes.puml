@@ -1,0 +1,176 @@
+@startuml FTGO_ORDER_SERVICE_Classes
+title Order Service - Classes and Interfaces
+
+interface OrderServiceMain {
+  + main()
+}
+
+class OrderCommandHandlers {
+  OrderService orderService
+  long orderId
+  long orderId
+  long orderId
+  long orderId
+  long orderId
+  long orderId
+  OrderRevision revision
+  long orderId
+  long orderId
+  --
+  + beginReviseOrder()
+  + approveOrder()
+  + beginCancel()
+  + commandHandlers()
+  + withFailure()
+  + rejectOrder()
+  + undoCancel()
+  + withSuccess()
+  + undoPendingRevision()
+  + confirmRevision()
+}
+
+class OrderCommandHandlersConfiguration {
+  + orderCommandHandlers()
+  + orderCommandHandlersDispatcher()
+  + OrderCommandHandlers()
+}
+
+interface OrderServiceMessagingConfiguration {
+  + domainEventDispatcher()
+  + orderEventConsumer()
+  + OrderEventConsumer()
+}
+
+class OrderEventConsumer {
+  OrderService orderService
+  String restaurantIds
+  long id
+  String restaurantIds
+  long id
+  --
+  + domainEventHandlers()
+  + reviseMenu()
+  + OrderEventConsumer()
+  + createMenu()
+}
+
+class RestaurantEventMapper {
+  + Address()
+  + Money()
+  + MenuItem()
+  + fromAddress()
+}
+
+class GrpcConfiguration {
+  + helloWorldServer()
+  + OrderServiceServer()
+}
+
+interface OrderServiceServer {
+  Logger logger
+  int port
+  Server server
+  OrderService orderService
+  Order order
+  CreateOrderReply reply
+  CancelOrderReply reply
+  ReviseOrderReply reply
+  --
+  + OrderServiceServer()
+  + stop()
+  + makeAddress()
+  + createOrder()
+  + MenuItemIdAndQuantity()
+  + cancelOrder()
+  + DeliveryInformation()
+  + reviseOrder()
+  + start()
+  + nullIfBlank()
+}
+
+interface RestaurantRepository {
+}
+
+interface OrderRepository {
+}
+
+class OrderCancelRequested {
+  OrderState state
+  return state
+  --
+  + getState()
+  + OrderCancelRequested()
+}
+
+class OrderRevision {
+  return deliveryInformation
+  return revisedOrderLineItems
+  --
+  + setDeliveryInformation()
+  + OrderRevision()
+  + setRevisedOrderLineItems()
+}
+
+class MenuItem {
+  String id
+  String name
+  Money price
+  return id
+  return name
+  return price
+  --
+  + setId()
+  + toString()
+  + MenuItem()
+  + setPrice()
+  + setName()
+  + getPrice()
+  + getId()
+  + hashCode()
+  + getName()
+  + equals()
+}
+
+class RevisedOrder {
+  Order order
+  LineItemQuantityChange change
+  return order
+  return change
+  --
+  + RevisedOrder()
+  + getOrder()
+  + getChange()
+}
+
+class DeliveryInformation {
+  LocalDateTime deliveryTime
+  Address deliveryAddress
+  return deliveryTime
+  return deliveryAddress
+  --
+  + toString()
+  + setDeliveryAddress()
+  + setDeliveryTime()
+  + getDeliveryTime()
+  + DeliveryInformation()
+  + hashCode()
+  + equals()
+  + getDeliveryAddress()
+}
+
+OrderServiceMain --> OrderCommandHandlers
+OrderCommandHandlers --> OrderCommandHandlersConfiguration
+OrderCommandHandlersConfiguration --> OrderServiceMessagingConfiguration
+OrderServiceMessagingConfiguration --> OrderEventConsumer
+OrderEventConsumer --> RestaurantEventMapper
+RestaurantEventMapper --> GrpcConfiguration
+GrpcConfiguration --> OrderServiceServer
+OrderServiceServer --> RestaurantRepository
+RestaurantRepository --> OrderRepository
+OrderRepository --> OrderCancelRequested
+OrderCancelRequested --> OrderRevision
+OrderRevision --> MenuItem
+MenuItem --> RevisedOrder
+RevisedOrder --> DeliveryInformation
+
+@enduml

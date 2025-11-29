@@ -1,0 +1,58 @@
+@startuml ConsumerServiceDomain
+title Consumer Service - Domain Model
+
+package "Consumer Service Domain" {
+    
+    class Consumer {
+        - id: Long
+        - name: String
+        - email: String
+        - phone: String
+        - addresses: List<Address>
+        - createdAt: LocalDateTime
+        --
+        + Consumer()
+        + addAddress(address: Address): void
+        + updateProfile(name, email): void
+    }
+    
+    class Address {
+        - id: Long
+        - type: AddressType
+        - street: String
+        - city: String
+        - state: String
+        - zipCode: String
+        --
+        + Address()
+        + isValid(): boolean
+    }
+    
+    enum AddressType {
+        HOME
+        WORK
+        OTHER
+    }
+    
+    class ConsumerRepository {
+        + save(consumer: Consumer): void
+        + findById(id: Long): Consumer
+        + findByEmail(email: String): Consumer
+    }
+    
+    class ConsumerService {
+        - consumerRepository: ConsumerRepository
+        - eventPublisher: EventPublisher
+        --
+        + createConsumer(createConsumerRequest): Consumer
+        + updateProfile(consumerId, updates): void
+        + validateConsumer(consumerId): boolean
+    }
+}
+
+Consumer "1" -- "*" Address : has
+Address --> AddressType : type
+ConsumerRepository --> Consumer : manages
+ConsumerService --> ConsumerRepository : uses
+
+@enduml

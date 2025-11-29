@@ -1,0 +1,81 @@
+@startuml OrderServiceDomain
+title Order Service - Domain Model
+
+package "Order Service Domain" {
+    
+    class Order {
+        - id: Long
+        - consumerId: Long
+        - restaurantId: Long
+        - deliveryAddress: Address
+        - state: OrderState
+        - lineItems: List<LineItem>
+        - createdAt: LocalDateTime
+        --
+        + Order()
+        + addLineItem(item: LineItem): void
+        + updateState(state: OrderState): void
+        + getTotal(): BigDecimal
+    }
+    
+    class LineItem {
+        - id: Long
+        - menuItemId: Long
+        - quantity: Integer
+        - price: BigDecimal
+        --
+        + LineItem(menuItemId, quantity, price)
+        + getTotal(): BigDecimal
+    }
+    
+    enum OrderState {
+        PENDING
+        APPROVED
+        CONFIRMED
+        PREPARING
+        READY_FOR_DELIVERY
+        DELIVERED
+        CANCELLED
+    }
+    
+    class Address {
+        - street: String
+        - city: String
+        - state: String
+        - zipCode: String
+        --
+        + Address()
+        + getFullAddress(): String
+    }
+    
+    class OrderRepository {
+        + save(order: Order): void
+        + findById(id: Long): Order
+        + findByConsumerId(id: Long): List<Order>
+    }
+    
+    class OrderService {
+        - orderRepository: OrderRepository
+        - eventPublisher: EventPublisher
+        --
+        + createOrder(createOrderRequest): Order
+        + approveOrder(orderId): void
+        + confirmOrder(orderId): void
+    }
+    
+    class OrderSaga {
+        - orderService: OrderService
+        --
+        + createOrderSaga(createOrderRequest): void
+    }
+}
+
+Order "1" -- "*" LineItem : contains
+Order "1" -- "1" OrderState : has
+Order "1" -- "1" Address : delivers_to
+OrderRepository --> Order : manages
+OrderService --> OrderRepository : uses
+OrderService --> Order : creates/updates
+OrderSaga --> OrderService : orchestrates
+
+@enduml

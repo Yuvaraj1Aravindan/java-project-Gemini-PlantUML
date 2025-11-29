@@ -1,0 +1,130 @@
+@startuml FTGO_CONSUMER_SERVICE_Classes
+title Consumer Service - Classes and Interfaces
+
+interface ConsumerServiceMain {
+  + main()
+}
+
+interface ConsumerRepository {
+}
+
+class ConsumerVerificationFailedException {
+}
+
+class Consumer {
+  Long id
+  PersonName name
+  return id
+  return name
+  --
+  + Consumer()
+  + validateOrderByConsumer()
+  + getId()
+  + getName()
+  + ConsumerCreated()
+}
+
+class ConsumerNotFoundException {
+}
+
+class ConsumerCreated {
+}
+
+interface ConsumerServiceConfiguration {
+  + ConsumerServiceCommandHandlers()
+  + commandDispatcher()
+  + consumerService()
+  + consumerServiceCommandHandlers()
+  + ConsumerService()
+}
+
+interface ConsumerService {
+  ConsumerRepository consumerRepository
+  DomainEventPublisher domainEventPublisher
+  return rwe
+  --
+  + validateOrderForConsumer()
+}
+
+interface ConsumerServiceCommandHandlers {
+  ConsumerService consumerService
+  --
+  + withSuccess()
+  + commandHandlers()
+  + validateOrderForConsumer()
+  + withFailure()
+}
+
+class ConsumerController {
+  ConsumerService consumerService
+  --
+  + ConsumerController()
+  + CreateConsumerResponse()
+  + create()
+}
+
+class ConsumerWebConfiguration {
+}
+
+class CreateConsumerRequest {
+  PersonName name
+  return name
+  --
+  + getName()
+  + setName()
+  + CreateConsumerRequest()
+}
+
+class GetConsumerResponse {
+  PersonName name
+  return name
+  --
+  + getName()
+  + GetConsumerResponse()
+}
+
+class CreateConsumerResponse {
+  long consumerId
+  return consumerId
+  --
+  + getConsumerId()
+  + setConsumerId()
+  + CreateConsumerResponse()
+}
+
+class ValidateOrderByConsumer {
+  long consumerId
+  long orderId
+  Money orderTotal
+  return orderId
+  return consumerId
+  return orderTotal
+  --
+  + setOrderTotal()
+  + ValidateOrderByConsumer()
+  + toString()
+  + getOrderTotal()
+  + setConsumerId()
+  + setOrderId()
+  + hashCode()
+  + equals()
+  + getOrderId()
+  + getConsumerId()
+}
+
+ConsumerServiceMain --> ConsumerRepository
+ConsumerRepository --> ConsumerVerificationFailedException
+ConsumerVerificationFailedException --> Consumer
+Consumer --> ConsumerNotFoundException
+ConsumerNotFoundException --> ConsumerCreated
+ConsumerCreated --> ConsumerServiceConfiguration
+ConsumerServiceConfiguration --> ConsumerService
+ConsumerService --> ConsumerServiceCommandHandlers
+ConsumerServiceCommandHandlers --> ConsumerController
+ConsumerController --> ConsumerWebConfiguration
+ConsumerWebConfiguration --> CreateConsumerRequest
+CreateConsumerRequest --> GetConsumerResponse
+GetConsumerResponse --> CreateConsumerResponse
+CreateConsumerResponse --> ValidateOrderByConsumer
+
+@enduml

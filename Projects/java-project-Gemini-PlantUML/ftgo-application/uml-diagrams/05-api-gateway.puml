@@ -1,0 +1,64 @@
+@startuml APIGatewayArchitecture
+title API Gateway Architecture
+
+package "API Gateway" {
+    
+    interface HttpRequest
+    
+    class ApiGatewayController {
+        - orderServiceProxy: OrderServiceProxy
+        - consumerServiceProxy: ConsumerServiceProxy
+        - restaurantServiceProxy: RestaurantServiceProxy
+        --
+        + createOrder(request): OrderResponse
+        + getOrder(orderId): OrderResponse
+        + createConsumer(request): ConsumerResponse
+        + createRestaurant(request): RestaurantResponse
+    }
+    
+    class AuthenticationFilter {
+        + authenticate(request): boolean
+    }
+    
+    class RateLimiter {
+        + checkRateLimit(clientId): boolean
+    }
+    
+    class RequestRouter {
+        + route(request): ServiceProxy
+    }
+    
+    class OrderServiceProxy {
+        - baseUrl: String
+        + createOrder(request): OrderResponse
+        + getOrder(orderId): OrderResponse
+    }
+    
+    class ConsumerServiceProxy {
+        - baseUrl: String
+        + createConsumer(request): ConsumerResponse
+    }
+    
+    class RestaurantServiceProxy {
+        - baseUrl: String
+        + getRestaurant(id): RestaurantResponse
+        + searchRestaurants(criteria): List<RestaurantResponse>
+    }
+    
+    class ResponseTransformer {
+        + transform(response): TransformedResponse
+    }
+}
+
+HttpRequest --> AuthenticationFilter : validates
+AuthenticationFilter --> RateLimiter : checks
+RateLimiter --> RequestRouter : routes
+RequestRouter --> ApiGatewayController : dispatches
+ApiGatewayController --> OrderServiceProxy : calls
+ApiGatewayController --> ConsumerServiceProxy : calls
+ApiGatewayController --> RestaurantServiceProxy : calls
+OrderServiceProxy --> ResponseTransformer : transforms
+ConsumerServiceProxy --> ResponseTransformer : transforms
+RestaurantServiceProxy --> ResponseTransformer : transforms
+
+@enduml

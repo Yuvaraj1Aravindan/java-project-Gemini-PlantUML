@@ -1,0 +1,74 @@
+@startuml RestaurantServiceDomain
+title Restaurant Service - Domain Model
+
+package "Restaurant Service Domain" {
+    
+    class Restaurant {
+        - id: Long
+        - name: String
+        - address: Address
+        - menu: Menu
+        - status: RestaurantStatus
+        --
+        + Restaurant()
+        + updateMenu(menu: Menu): void
+        + getMenu(): Menu
+    }
+    
+    enum RestaurantStatus {
+        OPEN
+        CLOSED
+        UNDER_MAINTENANCE
+    }
+    
+    class Menu {
+        - id: Long
+        - restaurantId: Long
+        - items: List<MenuItem>
+        - version: Long
+        --
+        + Menu()
+        + addMenuItem(item: MenuItem): void
+        + removeMenuItem(itemId: Long): void
+    }
+    
+    class MenuItem {
+        - id: Long
+        - name: String
+        - description: String
+        - price: BigDecimal
+        - available: boolean
+        --
+        + MenuItem()
+        + isAvailable(): boolean
+    }
+    
+    class Address {
+        - street: String
+        - city: String
+        - state: String
+        - zipCode: String
+    }
+    
+    class RestaurantRepository {
+        + save(restaurant: Restaurant): void
+        + findById(id: Long): Restaurant
+        + findAll(): List<Restaurant>
+    }
+    
+    class RestaurantService {
+        - restaurantRepository: RestaurantRepository
+        --
+        + createRestaurant(request): Restaurant
+        + updateMenu(restaurantId, menu): void
+    }
+}
+
+Restaurant "1" -- "1" Menu : has
+Restaurant "1" -- "1" Address : located_at
+Restaurant "1" -- "1" RestaurantStatus : has_status
+Menu "1" -- "*" MenuItem : contains
+RestaurantRepository --> Restaurant : manages
+RestaurantService --> RestaurantRepository : uses
+
+@enduml

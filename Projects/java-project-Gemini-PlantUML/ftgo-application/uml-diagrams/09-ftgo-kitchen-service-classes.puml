@@ -1,0 +1,123 @@
+@startuml FTGO_KITCHEN_SERVICE_Classes
+title Kitchen Service - Classes and Interfaces
+
+interface KitchenServiceMain {
+  + main()
+}
+
+interface RestaurantRepository {
+}
+
+class Ticket {
+  Long id
+  TicketState state
+  TicketState previousState
+  Long restaurantId
+  LocalDateTime readyBy
+  LocalDateTime acceptTime
+  LocalDateTime preparingTime
+  LocalDateTime pickedUpTime
+  LocalDateTime readyForPickupTime
+  the futurestate
+  --
+  + IllegalArgumentException()
+  + reject()
+  + UnsupportedStateTransitionException()
+  + Ticket()
+  + emptyList()
+  + cancel()
+  + getId()
+  + singletonList()
+  + changeLineItemQuantity()
+  + NotYetImplementedException()
+}
+
+class TicketNotFoundException {
+  + TicketNotFoundException()
+}
+
+class MenuItem {
+  String id
+  String name
+  Money price
+  return id
+  return name
+  return price
+  --
+  + setId()
+  + toString()
+  + MenuItem()
+  + setPrice()
+  + setName()
+  + getPrice()
+  + getId()
+  + hashCode()
+  + getName()
+  + equals()
+}
+
+interface TicketRepository {
+}
+
+class CancelCommand {
+  long orderId
+  boolean force
+  return orderId
+  return force
+  --
+  + getOrderId()
+  + isForce()
+}
+
+class TicketRevised {
+}
+
+class TicketDomainEventPublisher {
+  + TicketDomainEventPublisher()
+}
+
+class Restaurant {
+  Long id
+  return id
+  --
+  + verifyRestaurantDetails()
+  + getId()
+  + Restaurant()
+  + UnsupportedOperationException()
+}
+
+class RestaurantMenu {
+  return menuItems
+  --
+  + RestaurantMenu()
+}
+
+class ChangeLineItemQuantityCommand {
+}
+
+class TicketPreparationStartedEvent {
+}
+
+class TicketCreatedEvent {
+  + TicketCreatedEvent()
+}
+
+class TicketPickedUpEvent {
+}
+
+KitchenServiceMain --> RestaurantRepository
+RestaurantRepository --> Ticket
+Ticket --> TicketNotFoundException
+TicketNotFoundException --> MenuItem
+MenuItem --> TicketRepository
+TicketRepository --> CancelCommand
+CancelCommand --> TicketRevised
+TicketRevised --> TicketDomainEventPublisher
+TicketDomainEventPublisher --> Restaurant
+Restaurant --> RestaurantMenu
+RestaurantMenu --> ChangeLineItemQuantityCommand
+ChangeLineItemQuantityCommand --> TicketPreparationStartedEvent
+TicketPreparationStartedEvent --> TicketCreatedEvent
+TicketCreatedEvent --> TicketPickedUpEvent
+
+@enduml

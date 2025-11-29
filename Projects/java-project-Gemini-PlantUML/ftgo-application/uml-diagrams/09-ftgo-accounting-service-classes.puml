@@ -1,0 +1,146 @@
+@startuml FTGO_ACCOUNTING_SERVICE_Classes
+title Accounting Service - Classes and Interfaces
+
+class AuthorizeCommand {
+  long consumerId
+  Long orderId
+  Money orderTotal
+  return consumerId
+  return orderTotal
+  return orderId
+  --
+  + setOrderTotal()
+  + getOrderTotal()
+  + setConsumerId()
+  + setOrderId()
+  + AuthorizeCommand()
+  + getOrderId()
+  + getConsumerId()
+}
+
+interface AccountingServiceMain {
+  + main()
+}
+
+class AccountingEventConsumer {
+  AccountingService accountingService
+  --
+  + domainEventHandlers()
+  + createAccount()
+}
+
+interface AccountingServiceCommandHandler {
+  Logger logger
+  AuthorizeCommand command
+  ReverseAuthorizationCommand command
+  ReviseAuthorization command
+  --
+  + makeReverseAuthorizeCommandInternal()
+  + reverseAuthorization()
+  + AuthorizeCommandInternal()
+  + commandHandlers()
+  + makeReviseAuthorizeCommandInternal()
+  + ReverseAuthorizationCommandInternal()
+  + authorize()
+  + reviseAuthorization()
+  + makeAuthorizeCommandInternal()
+  + ReviseAuthorizationCommandInternal()
+}
+
+interface AccountServiceChannelConfiguration {
+  String commandDispatcherId
+  String commandChannel
+  return commandDispatcherId
+  return commandChannel
+  --
+  + AccountServiceChannelConfiguration()
+  + getCommandDispatcherId()
+  + getCommandChannel()
+}
+
+class AccountingMessagingConfiguration {
+  + SagaReplyRequestedEventSubscriber()
+  + accountCommandHandler()
+  + sagaReplyRequestedEventSubscriber()
+  + accountServiceChannelConfiguration()
+  + domainEventDispatcher()
+  + commandDispatcher()
+  + AccountServiceChannelConfiguration()
+  + AccountingEventConsumer()
+  + accountingEventConsumer()
+  + AccountingServiceCommandHandler()
+}
+
+interface AccountServiceConfiguration {
+  + accountingService()
+  + AccountingService()
+}
+
+class AccountAuthorizedEvent {
+}
+
+class ReverseAuthorizationCommandInternal {
+  String consumerId
+  String orderId
+  Money orderTotal
+  return orderId
+  return consumerId
+  return orderTotal
+  --
+  + setOrderTotal()
+  + getOrderTotal()
+  + setConsumerId()
+  + setOrderId()
+  + ReverseAuthorizationCommandInternal()
+  + getOrderId()
+  + getConsumerId()
+}
+
+class AccountCreatedEvent {
+}
+
+class AccountDisabledException {
+}
+
+class AccountAuthorizationFailed {
+}
+
+class AccountCommand {
+}
+
+class CreateAccountCommand {
+}
+
+class ReviseAuthorizationCommandInternal {
+  String consumerId
+  String orderId
+  Money orderTotal
+  return orderId
+  return consumerId
+  return orderTotal
+  --
+  + setOrderTotal()
+  + getOrderTotal()
+  + setConsumerId()
+  + setOrderId()
+  + getOrderId()
+  + getConsumerId()
+  + ReviseAuthorizationCommandInternal()
+}
+
+AuthorizeCommand --> AccountingServiceMain
+AccountingServiceMain --> AccountingEventConsumer
+AccountingEventConsumer --> AccountingServiceCommandHandler
+AccountingServiceCommandHandler --> AccountServiceChannelConfiguration
+AccountServiceChannelConfiguration --> AccountingMessagingConfiguration
+AccountingMessagingConfiguration --> AccountServiceConfiguration
+AccountServiceConfiguration --> AccountAuthorizedEvent
+AccountAuthorizedEvent --> ReverseAuthorizationCommandInternal
+ReverseAuthorizationCommandInternal --> AccountCreatedEvent
+AccountCreatedEvent --> AccountDisabledException
+AccountDisabledException --> AccountAuthorizationFailed
+AccountAuthorizationFailed --> AccountCommand
+AccountCommand --> CreateAccountCommand
+CreateAccountCommand --> ReviseAuthorizationCommandInternal
+
+@enduml

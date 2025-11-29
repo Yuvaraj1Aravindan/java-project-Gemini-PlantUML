@@ -1,0 +1,83 @@
+@startuml ServiceDependencies
+title FTGO Microservices Dependencies
+
+!define SERVICE_COLOR #FFE6E6
+!define LIB_COLOR #E6F2FF
+!define TECH_COLOR #E6F2E6
+
+package "Microservices" {
+    [API Gateway]
+    [Order Service]
+    [Consumer Service]
+    [Restaurant Service]
+    [Kitchen Service]
+    [Delivery Service]
+    [Accounting Service]
+    [Order History Service]
+}
+
+package "Shared Libraries" {
+    [FTGO Common]
+    [FTGO Common JPA]
+    [FTGO Test Util]
+}
+
+package "Technologies" {
+    [Spring Boot]
+    [Spring Data JPA]
+    [Spring Web]
+    [Eventuate Tram]
+    [Eventuate Saga]
+    [Eventuate Client]
+    [Kafka]
+    [MySQL]
+    [Elasticsearch]
+}
+
+[API Gateway] --> [Spring Boot]
+[API Gateway] --> [Spring Web]
+[API Gateway] --> [FTGO Common]
+
+[Order Service] --> [Spring Boot]
+[Order Service] --> [Spring Data JPA]
+[Order Service] --> [Eventuate Tram]
+[Order Service] --> [Eventuate Saga]
+[Order Service] --> [FTGO Common]
+[Order Service] --> [FTGO Common JPA]
+[Order Service] --> [Kafka]
+[Order Service] --> [MySQL]
+
+[Consumer Service] --> [Spring Boot]
+[Consumer Service] --> [Spring Data JPA]
+[Consumer Service] --> [FTGO Common]
+[Consumer Service] --> [MySQL]
+
+[Restaurant Service] --> [Spring Boot]
+[Restaurant Service] --> [Spring Data JPA]
+[Restaurant Service] --> [FTGO Common]
+[Restaurant Service] --> [MySQL]
+
+[Kitchen Service] --> [Spring Boot]
+[Kitchen Service] --> [Eventuate Client]
+[Kitchen Service] --> [FTGO Common]
+[Kitchen Service] --> [Kafka]
+[Kitchen Service] --> [MySQL]
+
+[Delivery Service] --> [Spring Boot]
+[Delivery Service] --> [Eventuate Client]
+[Delivery Service] --> [FTGO Common]
+[Delivery Service] --> [Kafka]
+
+[Accounting Service] --> [Spring Boot]
+[Accounting Service] --> [Spring Data JPA]
+[Accounting Service] --> [Eventuate Tram]
+[Accounting Service] --> [FTGO Common]
+[Accounting Service] --> [Kafka]
+[Accounting Service] --> [MySQL]
+
+[Order History Service] --> [Spring Boot]
+[Order History Service] --> [Eventuate Client]
+[Order History Service] --> [FTGO Common]
+[Order History Service] --> [Elasticsearch]
+
+@enduml

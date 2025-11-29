@@ -1,0 +1,22 @@
+@startuml ComponentInteraction
+title FTGO - Component Interaction Pattern
+
+[Client Application] as Client
+[REST Controller] as Controller
+[Service Layer] as Service
+[Repository] as Repo
+[Domain Entity] as Entity
+[Event Dispatcher] as EventDispatcher
+[Message Broker] as Broker
+database [Database]
+
+Client -right-> Controller: HTTP Request
+Controller -right-> Service: Process Request
+Service -right-> Repo: Query/Save
+Repo -right-> Entity: Work with Entity
+Repo -right-> Database: Persist Data
+Service -down-> EventDispatcher: Publish Event
+EventDispatcher -right-> Broker: Send to Kafka
+Controller -left-> Client: JSON Response
+
+@enduml

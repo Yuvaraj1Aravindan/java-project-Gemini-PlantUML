@@ -1,0 +1,55 @@
+@startuml EventDrivenArchitecture
+title Event-Driven Microservices Architecture
+
+package "Event Sources" {
+    component [Order Service] as OrderSvc
+    component [Consumer Service] as ConsumerSvc
+    component [Restaurant Service] as RestaurantSvc
+}
+
+package "Message Broker" {
+    component [Kafka Topics] as KafkaTopics
+}
+
+package "Event Consumers" {
+    component [Kitchen Service] as KitchenSvc
+    component [Delivery Service] as DeliverySvc
+    component [Accounting Service] as AccountingSvc
+    component [Order History Service] as HistorySvc
+}
+
+package "Saga Orchestrators" {
+    component [Order Saga Orchestrator] as OrderSaga
+}
+
+OrderSvc -.->|Publishes: OrderCreated\nOrderApproved\nOrderConfirmed| KafkaTopics : Events
+ConsumerSvc -.->|Publishes: ConsumerCreated\nConsumerVerified| KafkaTopics : Events
+RestaurantSvc -.->|Publishes: RestaurantCreated\nMenuUpdated| KafkaTopics : Events
+
+KafkaTopics -.->|Consumes: OrderCreated\nOrderApproved| KitchenSvc : Events
+KafkaTopics -.->|Consumes: OrderConfirmed\nOrderReady| DeliverySvc : Events
+KafkaTopics -.->|Consumes: OrderCreated\nOrderConfirmed| AccountingSvc : Events
+KafkaTopics -.->|Consumes: All Events| HistorySvc : Events
+
+OrderSaga -.->|Orchestrates| KafkaTopics : Commands/Events
+OrderSaga --> OrderSvc : Requests
+OrderSaga --> KitchenSvc : Requests
+OrderSaga --> DeliverySvc : Requests
+OrderSaga --> AccountingSvc : Requests
+
+note right of KafkaTopics
+  Event topics:
+  - orders
+  - consumers
+  - restaurants
+  - deliveries
+  - accounting
+end note
+
+note right of OrderSaga
+  Implements Order Creation Saga
+  Ensures consistency across services
+  Handles compensating transactions
+end note
+
+@enduml
